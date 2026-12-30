@@ -43,9 +43,10 @@ label{display:flex;justify-content:space-between;margin:9px 0;gap:8px}select{fon
 canvas#lampe{width:calc(var(--w)*1.35);height:calc(var(--w)*1.56)}
 header,#msg,#act{flex:none}#msg{position:relative;z-index:1}#msg{min-height:3.6em;max-height:8.6em;font-size:14px;line-height:1.2}
 #j0 .mise,#j0 .nom{display:inline;margin:0 4px}
+.pips{display:flex;flex-wrap:wrap;justify-content:center;width:80%;font-size:calc(var(--w)*.24);line-height:1.15}.pips i{width:50%;text-align:center;font-style:normal}
 </style></head><body>
 <div id="app">
-<header><span id="bourse"></span><span><button id="bR">Règles</button> <button id="bO">Ambiance</button></span></header>
+<header><span id="bourse"></span><span><button id="bR">R&#232;gles</button> <button id="bO">Ambiance</button></span></header>
 <div id="table"><div id="j2"></div><div id="j3"></div><div id="centre"><div class="duo"><canvas id="lampe" width="190" height="220"></canvas><div id="ret" class="main"></div></div><div id="pot"></div></div><div id="j1"></div></div>
 <div id="j0"></div>
 <div id="msg" aria-live="polite"></div><div id="act"></div>
@@ -74,24 +75,25 @@ function veinage(x,w,h,sombre,clair,lame){const im=x.createImageData(w,h),d=im.d
  const g=x.createLinearGradient(0,0,w,h);g.addColorStop(.2,'#fff0');g.addColorStop(.42,'rgba(255,215,160,.13)');g.addColorStop(.6,'#fff0');x.fillStyle=g;x.fillRect(0,0,w,h)}
 // --- fin commun ---
 const $=id=>document.getElementById(id);
-const S=['?','?','?','?'],SN=['pique','cœur','carreau','trèfle'],FR=['coeur'],R=['9','10','V','D','R','A'],PTS=[9,10,10,10,10,11],PL=['neuf','dix','valets','dames','rois','as'];
+const S=['\u2660','\u2665','\u2666','\u2663'],SN=['pique','c\u0153ur','carreau','tr\u00e8fle'],FR=['coeur'],R=['9','10','V','D','R','A'],PTS=[9,10,10,10,10,11],PL=['neuf','dix','valets','dames','rois','as'];
 const EN=['9','10','Jack','Queen','King','Ace'],CO=['Spades','Hearts','Diamonds','Clubs'],FIC=['9','10','valet','dame','roi','as'],SF=['pique','coeur','carreau','trefle'];
-const REV={5:['Loi','Loi','Loi','Loi'],4:['Génie des arts','Génie de la guerre','Génie du commerce','Génie de la paix'],3:['Liberté de la presse','Liberté des cultes','Liberté des professions','Liberté de mariage'],2:['Égalité de rang','Égalité des devoirs','Égalité de couleurs','Égalité des droits']};
+const REV={5:['Loi','Loi','Loi','Loi'],4:['G\u00e9nie des arts','G\u00e9nie de la guerre','G\u00e9nie du commerce','G\u00e9nie de la paix'],3:['Libert\u00e9 de la presse','Libert\u00e9 des cultes','Libert\u00e9 des professions','Libert\u00e9 de mariage'],2:['\u00c9galit\u00e9 de rang','\u00c9galit\u00e9 des devoirs','\u00c9galit\u00e9 de couleurs','\u00c9galit\u00e9 des droits']};
 const NOM=['Vous','Le Muscadin','La Merveilleuse','Le Capitaine'],CARACTERE=[0,{bluff:.25,audace:.05},{bluff:.1,audace:0},{bluff:.06,audace:.15}];
-const DIT={passe:'Je passe.',ouvre:'J’ouvre.',tiens:'Je tiens.',relance:'Je relance !',file:'Je file.',tout:'Va-tout !'};
+const DIT={passe:'Je passe.',plus:'Sans plus !',ouvre:'J\u2019ouvre.',tiens:'Je tiens.',relance:'Je relance !',file:'J\u2019abandonne.',tout:'Va-tout !'};
 let opt={jeu:'ancien',table:'drap',dos:'tarot',pas:true,salon:true,pluie:false,rue:false,musique:false,conseil:true,carre:true,montant:3},G={cave:[30,30,30,30],refait:false,pot:0,donneur:3,main:[[],[],[],[]],log:[]},T;
 const W='https://commons.wikimedia.org/wiki/Special:FilePath/';
 const local=c=>`images/revolution/${FIC[c.r]}-${SF[c.s]}.jpg`;
 function source(c){if(opt.jeu=='ancien')return W+encodeURIComponent(`Paris Portrait card deck - 1740-1751 - ${EN[c.r]} of ${CO[c.s]}.jpg`)+'?width=330';
  return REV[c.r]?trouvees[c.r+'-'+c.s]||'':''}
-// Figures de la Révolution : d'abord vos fichiers (noms d'origine ou courts), puis Wikimedia
+// Figures de la R\u00e9volution : d'abord vos fichiers (noms d'origine ou courts), puis Wikimedia
 const trouvees={};
 function chercherRevolution(){for(const r in REV)REV[r].forEach((n,k)=>{
- const nom=`${n} (${SN[k]}) - Nouvelles cartes de la Republique française - Jean-Démosthène Dugourc.jpg`,d='images/revolution/';
+ const nom=`${n} (${SN[k]}) - Nouvelles cartes de la Republique fran\u00e7aise - Jean-D\u00e9mosth\u00e8ne Dugourc.jpg`,d='images/revolution/';
+ const autre='Nouvelles cartes de la Republique .Dugourc Jean-Demosthene btv1b105285886 23-768x1169.jpg';
  (function essai(l){if(!l.length)return;const i=new Image();i.onload=()=>{trouvees[r+'-'+k]=l[0];if(G.ret)rendu()};i.onerror=()=>essai(l.slice(1));i.src=l[0]})
- ([d+encodeURIComponent(nom),d+encodeURIComponent(nom.replace(/ /g,'_')),local({r:+r,s:k}),W+encodeURIComponent(nom)+'?width=330'])})}
+ ([...(r=='2'&&k==2?[d+encodeURIComponent(autre),W+encodeURIComponent(autre)+'?width=330']:[]),d+encodeURIComponent(nom),d+encodeURIComponent(nom.replace(/ /g,'_')),local({r:+r,s:k}),W+encodeURIComponent(nom)+'?width=330'])})}
 function face(c){const t=opt.jeu=='revolution'&&REV[c.r]?.[c.s];
- return `<div class="carte ${c.s==1||c.s==2?'r':''}" aria-label="${t||R[c.r]} ${SN[c.s]}"><b>${R[c.r]}${S[c.s]}</b>${S[c.s]}${t?`<small>${t}</small>`:''}${source(c)?`<img alt="" src="${source(c)}" onerror="this.remove()">`:''}</div>`}
+ return `<div class="carte ${c.s==1||c.s==2?'r':''}" aria-label="${t||R[c.r]} ${SN[c.s]}"><b>${R[c.r]}${S[c.s]}</b>${t?S[c.s]+`<small>${t}</small>`:c.r<2?`<span class="pips">${`<i>${S[c.s]}</i>`.repeat(9+c.r)}</span>`:S[c.s]}${source(c)?`<img alt="" src="${source(c)}" onerror="this.remove()">`:''}</div>`}
 const vivant=p=>!G.sorti[p],suiv=p=>(p+1)%4,dire=t=>{G.log.push(t);G.log=G.log.slice(-5);$('msg').innerHTML=G.log.join('<br>');$('msg').scrollTop=999};
 const ordre=d=>[0,1,2,3].map(i=>(d+i)%4);
 
@@ -101,21 +103,21 @@ function donne(guide){clearTimeout(T);
  if(guide){const pre=[[1,5],[1,3],[0,0]].map(([s,r])=>d.splice(d.findIndex(c=>c.s==s&&c.r==r),1)[0]),h=d.splice(d.findIndex(c=>c.s==1&&c.r==0),1)[0];G.main=[pre,d.splice(0,3),d.splice(0,3),d.splice(0,3)];G.ret=h}
  else{G.main=[0,1,2,3].map(()=>d.splice(0,3));G.ret=d.shift()}
  if(!G.refait)G.donneur=suiv(G.donneur);G.refait=false;G.log=[];G.bulle=['','','',''];G.abattu=false;
- G.cave.forEach((v,i)=>{if(v<2){G.cave[i]=30;dire(i?`${NOM[i]} est décavé : un nouveau venu prend sa place avec 30 jetons.`:'Vous étiez décavé : vous reprenez place avec 30 jetons.')}});
+ G.cave.forEach((v,i)=>{if(v<2){G.cave[i]=30;dire(i?`${NOM[i]} est d\u00e9cav\u00e9 : un nouveau venu prend sa place avec 30 jetons.`:'Vous \u00e9tiez d\u00e9cav\u00e9 : vous reprenez place avec 30 jetons.')}});
  G.mise=[0,0,0,0];for(let p=0;p<4;p++)payer(p,1);
  Object.assign(G,{sorti:[0,0,0,0],ouvert:false,max:1,passe:G.pot,attente:false,fin:false,second:false,dernier:G.donneur,file:ordre(suiv(G.donneur))});
  dire(`${G.donneur?NOM[G.donneur]+' donne':'Vous donnez'}. Retourne : ${R[G.ret.r]}${S[G.ret.s]}.`);son('carte');const q=suiv(G.donneur);
  if(opt.carre&&G.cave[q]>G.passe){if(q==0){G.attente=true;return rendu()}if(Math.random()<.15)return carrer(q,true)}avancer()}
-function carrer(p,oui){G.attente=false;if(oui){payer(p,G.passe);G.ouvert=true;G.max=G.mise[p];G.dernier=p;G.file=ordre(suiv(p)).filter(q=>G.cave[q]>0);G.bulle[p]='Je me carre !';dire(`${NOM[p]} : « Je me carre ! » (parle en dernier)`)}avancer()}
+function carrer(p,oui){G.attente=false;if(oui){payer(p,G.passe);G.ouvert=true;G.max=G.mise[p];G.dernier=p;G.file=ordre(suiv(p)).filter(q=>G.cave[q]>0);G.bulle[p]='Je me carre !';dire(`${NOM[p]} : \u00ab Je me carre ! \u00bb (parle en dernier)`)}avancer()}
 function payer(p,n){n=Math.min(n,G.cave[p]);G.cave[p]-=n;G.mise[p]+=n;G.pot+=n}
-function agir(p,a,plus=0){if(a=='passe'){}else if(a=='file')G.sorti[p]=1;
+function agir(p,a,plus=0){const mot=a=='passe'&&G.second?'plus':a;if(a=='passe'){}else if(a=='file')G.sorti[p]=1;
  else{const du=G.ouvert?G.max-G.mise[p]:G.passe;payer(p,a=='tout'?G.cave[p]:du+plus);son('jetons');
   if(!G.ouvert||G.mise[p]>G.max){G.ouvert=true;G.max=Math.max(G.max,G.mise[p]);G.second=false;G.dernier=p;G.file=ordre(suiv(p)).slice(0,3)}}
- G.bulle[p]=DIT[a];dire(`${NOM[p]} : « ${DIT[a]} »`);G.file=G.file.filter(q=>q!=p&&vivant(q)&&G.cave[q]>0);avancer()}
+ G.bulle[p]=DIT[mot];dire(`${NOM[p]} : \u00ab ${DIT[mot]} \u00bb`);G.file=G.file.filter(q=>q!=p&&vivant(q)&&G.cave[q]>0);avancer()}
 function avancer(){const v=[0,1,2,3].filter(vivant);
  if(v.length==1)return regler();
  if(!G.file.length){
-  if(!G.ouvert){dire('Tout le monde passe : refait. La passe grossit et le même joueur redonne.');G.refait=true;G.fin=true;return rendu()}
+  if(!G.ouvert){dire('Tout le monde passe : refait. La passe grossit et le m\u00eame joueur redonne.');G.refait=true;G.fin=true;return rendu()}
   const peut=ordre(suiv(G.dernier)).filter(p=>p!=G.dernier&&vivant(p)&&G.cave[p]>0);
   if(v.length>2&&!G.second&&peut.length){G.second=true;G.file=peut}else return regler()}
  rendu();if(G.file[0]&&!opt.pas)T=setTimeout(ia,2200)}
@@ -133,13 +135,13 @@ function ia(){if(G.fin||!G.file[0])return;if($('dlg').open){T=setTimeout(ia,800)
 
 function classement(el){const h=G.main,tot=[0,0,0,0];h.flat().concat(G.ret).forEach(c=>tot[c.s]+=PTS[c.r]);
  const br=el.filter(p=>h[p].every(c=>c.r==h[p][0].r)).sort((a,b)=>(h[b][0].r==G.ret.r)-(h[a][0].r==G.ret.r)||h[b][0].r-h[a][0].r);
- if(br.length)return [br[0],`${h[br[0]][0].r==G.ret.r?'Brelan carré':'Brelan'} de ${PL[h[br[0]][0].r]}`];
+ if(br.length)return [br[0],`${h[br[0]][0].r==G.ret.r?'Brelan carr\u00e9':'Brelan'} de ${PL[h[br[0]][0].r]}`];
  const apres=ordre(suiv(G.donneur)),couls=[0,1,2,3].sort((a,b)=>tot[b]-tot[a]);
  for(let i=0;i<4;i++){const eg=couls.filter(s=>tot[s]==tot[couls[i]]);
   const maitres=eg.map(s=>{let m=null,r=-1;el.forEach(p=>h[p].forEach(c=>{if(c.s==s&&c.r>r){r=c.r;m=p}}));return[m,s]}).filter(x=>x[0]!=null).sort((a,b)=>apres.indexOf(a[0])-apres.indexOf(b[0]));
   if(maitres.length){const[p,s]=maitres[0];return[p,`couleur gagnante : ${SN[s]} (${tot[s]} points visibles)`]}}}
 function regler(){G.fin=true;G.file=[];const v=[0,1,2,3].filter(vivant);
- if(v.length==1){G.cave[v[0]]+=G.pot;dire(`<b>${NOM[v[0]]} : panier remporté (${G.pot}), les autres ont filé.</b>`)}
+ if(v.length==1){G.cave[v[0]]+=G.pot;dire(`<b>${NOM[v[0]]} : panier remport\u00e9 (${G.pot}), les autres ont fil\u00e9.</b>`)}
  else{G.abattu=true;let bas=0,reste=G.pot-G.mise.reduce((a,m)=>a+m,0);
   for(const n of [...new Set(v.map(p=>G.mise[p]))].sort((a,b)=>a-b)){const part=G.mise.reduce((a,m)=>a+Math.max(0,Math.min(m,n)-bas),0)+reste,[g,pourquoi]=classement(v.filter(p=>G.mise[p]>=n));G.cave[g]+=part;G.pot-=part;reste=0;bas=n;dire(`<b>${NOM[g]} : ${part} jetons, ${pourquoi}.</b>`)}
   G.cave[G.dernier]+=G.pot;
@@ -148,39 +150,40 @@ function regler(){G.fin=true;G.file=[];const v=[0,1,2,3].filter(vivant);
  G.pot=0;son('jetons');rendu()}
 
 function conseil(){const h=G.main[0],f=force(0),m=h.filter(c=>c.s==G.ret.s).sort((a,b)=>b.r-a.r)[0];
- const main=f==1?'Vous avez un brelan : une main très forte, relancez.':m?`Vous tenez ${R[m.r]}${S[m.s]}, de la couleur de la retourne. ${f>.7?'C’est prometteur.':'C’est modeste.'}`:'Aucune carte de la couleur de la retourne.';
+ const main=f==1?'Vous avez un brelan : une main tr\u00e8s forte, relancez.':m?`Vous tenez ${R[m.r]}${S[m.s]}, de la couleur de la retourne. ${f>.7?'C\u2019est prometteur.':'C\u2019est modeste.'}`:'Aucune carte de la couleur de la retourne.';
  const vu=[0,1,2,3].map(s=>[s,h.concat(G.ret).filter(c=>c.s==s).reduce((a,c)=>a+PTS[c.r],0)]).filter(x=>x[1]);
- return `Points que vous voyez (vos cartes et la retourne) : <b>${vu.map(([s,n])=>S[s]+' '+n).join(' · ')}</b><br><i>Un habitué vous souffle : ${main} ${f>.7?'Misez.':f>.5?'Tenez si ce n’est pas trop cher.':'Mieux vaut passer ou filer.'}</i>`}
+ return `Points que vous voyez (vos cartes et la retourne) : <b>${vu.map(([s,n])=>S[s]+' '+n).join(' \u00b7 ')}</b><br><i>Un habitu\u00e9 vous souffle : ${main} ${f>.7?'Misez.':f>.5?'Tenez si ce n\u2019est pas trop cher.':'Mieux vaut passer ou filer.'}</i>`}
 function rendu(){const tour=!G.fin&&G.file[0]===0;
  $('bourse').textContent=`Votre cave : ${G.cave[0]} jetons`;
  for(let p=0;p<4;p++){const e=$('j'+p),voir=p==0&&!G.attente||G.fin&&G.abattu;
   e.className=(G.sorti?.[p]?'sorti ':'')+(!G.fin&&G.file[0]===p?'actif ':'')+(p?'petit':'');
   const rang=ordre(suiv(G.donneur)).indexOf(p)+1;
-  e.innerHTML=`<div class="bulle">${!G.fin&&G.file[0]===p?(p?'réfléchit…':'à vous !'):G.bulle[p]}</div><div class="main">${G.main[p].map(c=>voir?face(c):'<div class="carte dos"></div>').join('')}</div><div class="nom">${rang}. ${NOM[p]}${G.donneur==p?' (donne)':''}</div><div class="mise">${G.sorti[p]?'retiré · ':''}misé ${G.mise[p]} ?${p?` · cave ${G.cave[p]}`:''}</div>`}
+  e.innerHTML=`<div class="bulle">${!G.fin&&G.file[0]===p?(p?'r\u00e9fl\u00e9chit\u2026':'\u00e0 vous !'):G.bulle[p]}</div><div class="main">${G.main[p].map(c=>voir?face(c):'<div class="carte dos"></div>').join('')}</div><div class="nom">${rang}. ${NOM[p]}${G.donneur==p?' (donne)':''}</div><div class="mise">${G.sorti[p]?'retir\u00e9 \u00b7 ':''}mis\u00e9 ${G.mise[p]} \u25cf${p?` \u00b7 cave ${G.cave[p]}`:''}</div>`}
  document.documentElement.style.setProperty('--dos',`var(--d-${opt.dos})`);table();
- $('ret').innerHTML=G.ret?face(G.ret):'';$('pot').textContent=`Panier : ${G.pot} ?`;$('pot').innerHTML+='<div id="sens">? vous ? droite ? face ? gauche</div>';
+ $('ret').innerHTML=G.ret?face(G.ret):'';$('pot').textContent=`Panier : ${G.pot} \u25cf`;$('pot').innerHTML+='<div id="sens">\u21ba vous \u2192 droite \u2192 face \u2192 gauche</div>';
  const A=$('act');A.innerHTML='';const btn=(t,f,x='')=>{const b=document.createElement('button');b.innerHTML=t+(x?`<small>${x}</small>`:'');b.onclick=f;A.append(b)};
  if(G.attente){btn(`Me carrer (${G.passe})`,()=>G.attente&&carrer(0,true),'je mise sans voir, je parlerai en dernier');btn('Voir mes cartes',()=>G.attente&&carrer(0,false),'sans me carrer')}
  else if(G.fin)btn('Donne suivante',()=>{G.abattu=false;donne()});
- else if(G.file[0]>0&&opt.pas)btn('Continuer ?',ia,`voir ce que fait ${NOM[G.file[0]]}`);
+ else if(G.file[0]>0&&opt.pas)btn('Continuer \u25b6',ia,`voir ce que fait ${NOM[G.file[0]]}`);
  else if(tour){const du=Math.min(G.max-G.mise[0],G.cave[0]),j=(a,n)=>()=>{G.file[0]===0&&agir(0,a,n)};
-  const P=()=>btn('Passer',j('passe'),'je ne paie rien, j’attends');
-  const mt=()=>{const l=document.createElement('label');l.innerHTML='Montant ajouté <select>'+[1,2,3,5,10,15,20].map(n=>`<option ${n==opt.montant?'selected':''}>${n}</option>`).join('')+'</select>';l.firstElementChild.onchange=e=>{opt.montant=+e.target.value;rendu()};A.append(l)};
+  const P=()=>btn('Passer',j('passe'),'je ne paie rien, j\u2019attends');
+  const mt=()=>{const l=document.createElement('label');l.innerHTML='Montant ajout\u00e9 <select>'+[1,2,3,5,10,15,20].map(n=>`<option ${n==opt.montant?'selected':''}>${n}</option>`).join('')+'</select>';l.firstElementChild.onchange=e=>{opt.montant=+e.target.value;rendu()};A.append(l)};
   const m=opt.montant,cout=G.ouvert?du:Math.min(G.passe,G.cave[0]);mt();
-  const Rl=()=>btn(`Renvier (${cout+m})`,j('relance',m),'je monte : les autres paient ou sortent');
+  const Rl=()=>btn(`Relancer (${cout+m})`,j('relance',m),'je monte : les autres paient ou sortent');
   if(!G.ouvert){P();btn(`Ouvrir (${cout})`,j('ouvre'),'je mise autant que la passe');btn(`Ouvrir fort (${cout+m})`,j('ouvre',m),'je mets la pression')}
-  else if(G.second){btn('Sans plus',j('passe'),'je n’ajoute rien');Rl()}
-  else{btn('Passer',j('file'),`j’abandonne, je perds mes ${G.mise[0]}`);btn(du?`Tenir (${du})`:'Je tiens',j('tiens'),du?`je paie ${du} pour rester`:'sans rien ajouter');Rl()}
+  else if(G.second){btn('Sans plus',j('passe'),'je n\u2019ajoute rien');Rl()}
+  else{btn('Abandonner',j('file'),`je perds mes ${G.mise[0]} jeton(s)`);btn(du?`Tenir (${du})`:'Je tiens',j('tiens'),du?`je paie ${du} pour rester`:'sans rien ajouter');Rl()}
   btn('Va-tout',j('tout'),`je mise mes ${G.cave[0]} jetons`);
   if(opt.conseil)$('msg').innerHTML=G.log.slice(-2).join('<br>')+'<br>'+conseil()}}
 
 function modal(h,b){const d=$('dlg');d.innerHTML=h+'<div id="bb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>';b.forEach(([t,f])=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{d.close();f&&f()};$('bb').append(e)});d.open||d.showModal()}
-const PAGES=[['La Bouillotte','<p>Un jeu de mise et de ruse né du Brelan, dans les années 1770. Quatre joueurs, 24 cartes : as, roi, dame, valet, 10, 9. Chacun reçoit trois cartes, et l’on en retourne une, visible de tous.</p><p>Le but : remporter le panier. Ce ne sont que des jetons.</p>'],
-['La passe et la carre','<p>Chacun met un jeton : c’est la <b>passe</b>. Si tout le monde passe, il y a <b>refait</b> : chacun remet un jeton et le même joueur redonne.</p><p>Le premier à parler peut <b>se carrer</b> : avant de voir ses cartes, il mise autant que la passe, et parlera en dernier.</p><p>La cave est de 30 jetons.</p>'],
-['Les boutons','<p>Tant que personne n’a misé : <b>Passer</b> (attendre) ou <b>Ouvrir</b> (miser autant que la passe).<br>Ensuite : <b>Tenir</b> (égaler), <b>Renvier</b> (monter, du montant choisi), ou <b>Passer</b>, qui devient alors un abandon.<br><b>Va-tout</b> : miser toute sa cave.</p><p>Quand tous ont tenu, un dernier tour permet de dire <b>Sans plus</b> ou de renvier.</p><p>On parle à tour de rôle : vous, puis à droite, en face, à gauche.</p>'],
-['Qui gagne ?','<p>1. <b>Brelan carré</b> : trois cartes du rang de la retourne.<br>2. <b>Brelan</b> : trois cartes de même rang.<br>3. Sinon, le <b>point</b> : pour chaque couleur, on additionne toutes les cartes visibles, retourne comprise (as 11, figures et 10 valent 10, 9 vaut 9). Qui détient la plus haute carte d’une couleur, parmi les joueurs restés en jeu, en compte le point.</p><p>À égalité, gagne le plus proche à droite du donneur.</p><p>Chaque joueur paie 2 jetons pour un brelan, 4 pour un brelan carré.</p>']];
-function regles(i,apres){const b=[];if(i)b.push(['? Précédent',()=>regles(i-1,apres)]);if(i<PAGES.length-1)b.push(['Suivant ?',()=>regles(i+1,apres)],['Passer le tutoriel',apres]);else b.push(['Compris',apres]);modal(`<h2>${PAGES[i][0]}</h2>${PAGES[i][1]}<p><small>${i+1} / ${PAGES.length}</small></p>`,b)}
-// Sons et musique : de vrais fichiers, à déposer dans sons/ et musique/
+const PAGES=[['Le but du jeu','<p><b>Ramasser les jetons pos\u00e9s au milieu</b> (le \u00ab panier \u00bb).</p><p>Il y a deux fa\u00e7ons d\u2019y arriver :</p><p>1. avoir <b>le meilleur jeu</b> quand on retourne les cartes ;<br>2. ou miser si fort que <b>tous les autres abandonnent</b>. Vous gagnez alors sans montrer vos cartes, m\u00eame avec un mauvais jeu. C\u2019est le bluff.</p>'],
+['Un coup, pas \u00e0 pas','<p>1. Chacun pose 1 jeton au milieu.<br>2. Chacun re\u00e7oit <b>3 cartes</b>, qu\u2019il garde jusqu\u2019au bout. On n\u2019en change pas.<br>3. Une carte est retourn\u00e9e au milieu : la <b>retourne</b>, visible de tous.<br>4. \u00c0 tour de r\u00f4le, on mise ou on abandonne.<br>5. On compare les jeux, et le gagnant ramasse tout.</p>'],
+['Quel jeu gagne ?','<p><b>D\u2019abord les trois pareilles</b> (un \u00ab brelan \u00bb) : par exemple trois rois en main. C\u2019est rare et tr\u00e8s fort. Encore plus fort si la retourne est aussi un roi.</p><p><b>Sinon, et c\u2019est le plus fr\u00e9quent, on compte par couleur.</b> On additionne toutes les cartes d\u2019une m\u00eame couleur visibles sur la table (as 11 ; roi, dame, valet et 10 valent 10 ; 9 vaut 9). La couleur au plus gros total gagne, et celui qui y d\u00e9tient la plus haute carte, sans avoir abandonn\u00e9, empoche.</p><p><i>Retenez ceci : un as ou un roi, surtout de la couleur de la retourne, est une bonne carte.</i></p>'],
+['Que dire \u00e0 votre tour ?','<p>Si <b>personne n\u2019a encore mis\u00e9</b> : <b>Passer</b> (attendre sans payer) ou <b>Ouvrir</b> (miser).</p><p>Si <b>quelqu\u2019un a mis\u00e9</b> : <b>Tenir</b> (payer pareil pour rester), <b>Relancer</b> (payer plus) ou <b>Abandonner</b> (perdre seulement ce qu\u2019on a d\u00e9j\u00e0 mis).</p><p><b>Va-tout</b> : miser tous ses jetons.<br><b>Sans plus</b> : au dernier tour, \u00ab je n\u2019ajoute rien \u00bb.</p>'],
+['Pour les curieux','<p><b>Cave</b> : vos jetons (30 au d\u00e9part).<br><b>Passe</b> : le jeton que chacun pose au d\u00e9but.<br><b>Refait</b> : personne n\u2019a mis\u00e9, on redonne.<br><b>Carre</b> (facultative) : le premier \u00e0 parler mise sans voir ses cartes, et parlera en dernier.<br>Un brelan rapporte en plus 2 jetons de chaque joueur, 4 si la retourne est du m\u00eame rang.</p><p>Pour d\u00e9buter, suivez les conseils de l\u2019habitu\u00e9.</p>']];
+function regles(i,apres){const b=[];if(i)b.push(['\u25c0 Pr\u00e9c\u00e9dent',()=>regles(i-1,apres)]);if(i<PAGES.length-1)b.push(['Suivant \u25b6',()=>regles(i+1,apres)],['Passer le tutoriel',apres]);else b.push(['Compris',apres]);modal(`<h2>${PAGES[i][0]}</h2>${PAGES[i][1]}<p><small>${i+1} / ${PAGES.length}</small></p>`,b)}
+// Sons et musique : de vrais fichiers, \u00e0 d\u00e9poser dans sons/ et musique/
 const SONS={},M=new Audio(),PISTES=[];let piste=0;
 for(const k of ['salon','pluie','rue','carte','jetons']){const a=new Audio(`sons/${k}.mp3`);a.loop=k!='carte'&&k!='jetons';a.volume=.5;if(k=='salon')a.onerror=()=>{a.onerror=null;a.src=W+'Cafe_ambiance.ogg'};SONS[k]=a}
 (async()=>{for(let n=1;n<=30;n++){try{const r=await fetch(`musique/${n}.mp3`,{method:'HEAD'});if(!r.ok)break}catch{break}PISTES.push(`musique/${n}.mp3`)}})();
@@ -190,15 +193,15 @@ function audio(){for(const k of ['salon','pluie','rue'])opt[k]?SONS[k].play().ca
 function son(k){const a=SONS[k];a.currentTime=0;a.play().catch(()=>{})}
 $('bR').onclick=()=>regles(0);
 $('bO').onclick=()=>{const c=(k,n)=>`<label>${n}<input type="checkbox" data-k="${k}" ${opt[k]?'checked':''}></label>`;
- modal(`<h2>Ambiance</h2><label>Jeu de cartes<select data-k="jeu"><option value="ancien">Portrait de Paris (1740)</option><option value="revolution" ${opt.jeu=='revolution'?'selected':''}>Révolution (an II)</option></select></label><label>Table<select data-k="table">${Object.entries(TABLES).map(([k,v])=>`<option value="${k}" ${opt.table==k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Dos des cartes<select data-k="dos">${Object.entries(DOS).map(([k,v])=>`<option value="${k}" ${opt.dos==k?'selected':''}>${v}</option>`).join('')}</select></label>`+c('pas','Pas à pas (bouton Continuer)')+c('salon','Rumeur du salon')+c('rue','La rue au-dehors')+c('pluie','Pluie')+c('musique',`Musique (${PISTES.length} morceau${PISTES.length>1?'x':''})`)+c('carre','Jouer avec la carre')+c('conseil','Conseils d’un habitué')+`<p><small>Figures de la Révolution trouvées : ${Object.keys(trouvees).length} sur 16</small></p>`,
+ modal(`<h2>Ambiance</h2><label>Jeu de cartes<select data-k="jeu"><option value="ancien">Portrait de Paris (1740)</option><option value="revolution" ${opt.jeu=='revolution'?'selected':''}>R\u00e9volution (an II)</option></select></label><label>Table<select data-k="table">${Object.entries(TABLES).map(([k,v])=>`<option value="${k}" ${opt.table==k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Dos des cartes<select data-k="dos">${Object.entries(DOS).map(([k,v])=>`<option value="${k}" ${opt.dos==k?'selected':''}>${v}</option>`).join('')}</select></label>`+c('pas','Pas \u00e0 pas (bouton Continuer)')+c('salon','Rumeur du salon')+c('rue','La rue au-dehors')+c('pluie','Pluie')+c('musique',`Musique (${PISTES.length} morceau${PISTES.length>1?'x':''})`)+c('carre','Jouer avec la carre')+c('conseil','Conseils d\u2019un habitu\u00e9')+`<p><small>Figures de la R\u00e9volution trouv\u00e9es : ${Object.keys(trouvees).length} sur 16</small></p>`,
  [['Fermer',()=>rendu()],...(PISTES.length>1?[['Morceau suivant',()=>{opt.musique=true;jouerPiste(piste+1)}]]:[])]);
  $('dlg').querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>{opt[e.dataset.k]=e.type=='checkbox'?e.checked:e.value;audio();if(e.dataset.k=='pas'){clearTimeout(T);if(!opt.pas&&G.file?.[0])T=setTimeout(ia,1500)}rendu()})};
 
-// Décor : acajou, drap, et la lampe bouillotte
+// D\u00e9cor : acajou, drap, et la lampe bouillotte
 const marbrure=(x,w,h,veine)=>{const im=x.getImageData(0,0,w,h),d=im.data,V=rgb(veine);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const t=bruitV(i/60,j/60)*5+bruitV(i/17,j/17)*1.6+bruitV(i/5,j/5)*.4,v=Math.pow(1-Math.abs(Math.sin(i/90+j/140+t*1.7)),9),n=(bruitV(i/28,j/28)-.5)*60+(bruitV(i/2,j/2)-.5)*26,q=(j*w+i)*4;for(let c=0;c<3;c++)d[q+c]=(d[q+c]+n)*(1-v)+V[c]*v}x.putImageData(im,0,0)};
 const BOIS={noyer:['#1f0d05','#8a5a30',105],chene:['#3a230f','#b58a52',130],acajou:['#2a0703','#933620',210],poirier:['#3b1a10','#b0714a',150]};
-const TABLES={noyer:['Chêne de taverne','chene','noyer'],noix:['Noyer ciré','noyer','noyer'],acajou:['Acajou','acajou','noyer'],echiquier:['Échiquier marqueté (Régence)','noyer','marbre','damier'],marbre:['Marbre gris (Procope)','noyer','marbre','#8d8678','#eee6d4'],rouge:['Marbre rouge de Rance','poirier','marbre','#763328','#e8d5c8'],blanc:['Marbre blanc veiné','acajou','marbre','#cfc8b9','#4d4b4a'],drap:['Tapis vert usé','noyer','drap','#27492f'],cramoisi:['Velours cramoisi','acajou','drap','#5c1620'],bleu:['Drap bleu de roi','chene','drap','#1c2c55']};
-const DOS={fleur:'Marbré peigné',tarot:'Tarotage à points',raye:'Semis de fleurs de lys',uni:'Carton uni',domino:'Papier dominoté',etoiles:'Semis d’étoiles',treillis:'Treillis et rosettes',coquille:'Écailles'};
+const TABLES={noyer:['Ch\u00eane de taverne','chene','noyer'],noix:['Noyer cir\u00e9','noyer','noyer'],acajou:['Acajou','acajou','noyer'],echiquier:['\u00c9chiquier marquet\u00e9 (R\u00e9gence)','noyer','marbre','damier'],marbre:['Marbre gris (Procope)','noyer','marbre','#8d8678','#eee6d4'],rouge:['Marbre rouge de Rance','poirier','marbre','#763328','#e8d5c8'],blanc:['Marbre blanc vein\u00e9','acajou','marbre','#cfc8b9','#4d4b4a'],drap:['Tapis vert us\u00e9','noyer','drap','#27492f'],cramoisi:['Velours cramoisi','acajou','drap','#5c1620'],bleu:['Drap bleu de roi','chene','drap','#1c2c55']};
+const DOS={fleur:'Marbr\u00e9 peign\u00e9',tarot:'Tarotage \u00e0 points',raye:'Semis de fleurs de lys',uni:'Carton uni',domino:'Papier dominot\u00e9',etoiles:'Semis d\u2019\u00e9toiles',treillis:'Treillis et rosettes',coquille:'\u00c9cailles'};
 let peint='',dosPeints=false;
 function table(){const T=TABLES[opt.table]||TABLES.noyer;$('app').className=T[2];
  if(!dosPeints){dosPeints=true;matieres()}
@@ -215,10 +218,10 @@ function matieres(){
  const rond=(x,a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
  dos('fleur','#7d2a1d',(x,w,h)=>{const C=['#e2c690','#1f3b5c','#c4872f','#4c1710','#3f6048'];for(let k=-6;k<90;k++){x.strokeStyle=C[(k+10)%5];x.lineWidth=2+hasard(5);x.beginPath();for(let i=0;i<=w;i+=2)x.lineTo(i,k*4+Math.abs((i%40)-20)*1.3+Math.sin(i/31+k/9)*9);x.stroke()}});
  dos('tarot','#d9c293',x=>semis(x,14,()=>rond(x,0,0,2.6,'#4a2c3a')));
- dos('raye','#1f3552',x=>semis(x,38,()=>{x.fillStyle='#d9b15c';x.font='28px serif';x.fillText('?',-10,10)}));
+ dos('raye','#1f3552',x=>semis(x,38,()=>{x.fillStyle='#d9b15c';x.font='28px serif';x.fillText('\u269c',-10,10)}));
  dos('uni','#c9ab7c',(x,w,h)=>taches(x,w,h,1500,'rgba(90,60,20,.18)',1));
  dos('domino','#e3cd9b',x=>semis(x,40,()=>{for(let a=0;a<6;a++)rond(x,9*Math.cos(a),9*Math.sin(a),5,'#9c3322');rond(x,0,0,4,'#c9972c');rond(x,17,9,3,'#38583c')}));
- dos('etoiles','#24365c',x=>semis(x,24,()=>{x.fillStyle='#e6d3a6';x.font='17px serif';x.fillText('?',-7,6)}));
+ dos('etoiles','#24365c',x=>semis(x,24,()=>{x.fillStyle='#e6d3a6';x.font='17px serif';x.fillText('\u2736',-7,6)}));
  dos('treillis','#2f5140',x=>semis(x,30,()=>{x.strokeStyle='#e6d3a6';x.strokeRect(-11,-11,22,22);rond(x,0,0,5,'#b5452c');rond(x,0,0,2,'#e6d3a6')}));
  dos('coquille','#6d2030',x=>semis(x,26,()=>{x.strokeStyle='#dcb968';x.fillStyle='#6d2030';for(const r of[15,10,5]){x.beginPath();x.arc(0,0,r,0,Math.PI);r==15&&x.fill();x.stroke()}}))}
 table();
@@ -232,6 +235,6 @@ table();
  $('app').style.setProperty('--lum',.92+v*.16);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(lampe)})(0);
 
 chercherRevolution();
-modal('<h2>Paris, an V de la République</h2><p>Sous les galeries du Palais-Royal, une porte, un escalier, une salle enfumée. Sur la table ronde, la lampe est allumée. Un muscadin, une merveilleuse et un capitaine vous font une place.</p><p><i>Ces trois joueurs sont imaginaires.</i></p>',
- [['Première partie guidée',()=>{audio();regles(0,()=>donne(true))}],['Je connais le jeu',()=>{audio();donne()}]]);
+modal('<h2>Paris, an V de la R\u00e9publique</h2><p>Sous les galeries du Palais-Royal, une porte, un escalier, une salle enfum\u00e9e. Sur la table ronde, la lampe est allum\u00e9e. Un muscadin, une merveilleuse et un capitaine vous font une place.</p><p><i>Ces trois joueurs sont imaginaires.</i></p>',
+ [['Premi\u00e8re partie guid\u00e9e',()=>{audio();regles(0,()=>donne(true))}],['Je connais le jeu',()=>{audio();donne()}]]);
 </script></body></html>
