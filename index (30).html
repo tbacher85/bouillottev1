@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Bouillotte, au Palais-Royal</title>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--w:min(14vw,64px,7.4vh)}
+body{height:100dvh;overflow:hidden;background:#0d0603;color:#f1e4c6;font:15px 'IM Fell English',Georgia,serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{height:100%;max-width:620px;margin:auto;display:flex;flex-direction:column;background:var(--bois,#2a0f08) center/cover;position:relative}
+#app:after{content:'';position:absolute;inset:0;pointer-events:none;opacity:var(--lum,1);background:radial-gradient(circle at 50% 42%,#ffb55030,#0000 30%,#0a0200e0 85%)}
+header{display:flex;justify-content:space-between;padding:6px 8px;background:#140803d0;gap:4px}
+button{font:inherit;color:#f1e4c6;background:linear-gradient(#5b2c17,#2c1308);border:1px solid #d9b15c;border-radius:3px;padding:7px 10px}
+#table{flex:1;min-height:0;margin:6px;display:grid;grid:"a n n" auto "g c d" 1fr "m m m" auto/1fr 1.15fr 1fr;place-items:center;text-align:center;border-radius:46%/34%;border:9px solid #3d1308;box-shadow:0 0 0 2px #c59a45,inset 0 0 0 3px #c59a45,inset 0 0 50px #000d,0 12px 22px #000;background:var(--drap,#1f4a30);padding:8px 2px}
+#j2{grid-area:n;justify-self:start}#j3{grid-area:g}#j1{grid-area:d}#j0{grid-area:m}#centre{grid-area:c}
+.main{display:flex;justify-content:center;min-height:calc(var(--w)*1.55)}
+.petit{--w:min(9vw,40px,5.6vh)}
+.nom{font-size:14px;text-shadow:0 1px 3px #000}.actif .nom{color:#ffd36a}.sorti{opacity:.45}
+.carte{width:var(--w);height:calc(var(--w)*1.55);position:relative;flex:none;overflow:hidden;border-radius:4px;border:1px solid #5a3d1c;background:var(--papier,#e6d2a4);color:#1d1208;box-shadow:1px 3px 6px #000b;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--w)*.4);line-height:1.05}
+.carte.r{color:#9c2014}.carte small{font-size:calc(var(--w)*.14);text-align:center}
+.carte img{position:absolute;inset:0;width:100%;height:100%}
+.carte b{position:absolute;top:1px;left:2px;font-size:calc(var(--w)*.2);font-weight:400;background:#ead9aee8;padding:0 1px;z-index:1}
+.dos{background:var(--dos,#24365c);border:2px solid #e6d3a6}
+canvas#lampe{width:calc(var(--w)*1.9);height:calc(var(--w)*2.2)}
+#pot{color:#ffd36a}
+#msg{min-height:5.2em;max-height:8em;overflow:auto;padding:4px 10px;background:#140803e0;text-align:center}
+#act{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:5px;min-height:46px;background:#140803e0;position:relative;z-index:1}
+header{position:relative;z-index:1}
+dialog{margin:auto;width:min(92vw,480px);max-height:86vh;padding:18px;background:var(--papier,#e6d2a4);color:#1d1208;border:6px double #7a5a2a;font:17px/1.45 'IM Fell English',Georgia,serif}
+dialog::backdrop{background:#000b}dialog p{margin:8px 0}h2{font-weight:400}
+label{display:flex;justify-content:space-between;margin:9px 0;gap:8px}select{font:inherit}
+#app.drap #table{background:var(--tapis) center/cover}#app.marbre #table{background:var(--marbre) center/cover}#app.noyer #table{background:var(--chene) center/cover}
+.carte{background:var(--papier-img) center/cover}.dos{background:var(--dos) center/cover}
+.bulle{display:inline-block;background:#f1e4c6;color:#1d1208;border-radius:9px;padding:0 7px;font-size:13px;min-height:1.3em}
+.bulle:empty{visibility:hidden}.mise{font-size:13px;color:#ffd36a;text-shadow:0 1px 2px #000}
+.actif .main{filter:drop-shadow(0 0 9px #ffd36a)}.actif .nom{text-decoration:underline}
+#act button{display:flex;flex-direction:column;align-items:center;line-height:1.1;padding:5px 9px}#act button small{font-size:11px;opacity:.85}
+#sens{font-size:12px;background:#000a;padding:0 6px;border-radius:8px}
+#app{height:auto;min-height:100%}body{overflow:auto}
+#app{height:100dvh;min-height:560px}
+#table{grid:"a n n" auto "g c d" 1fr/1fr 1.3fr 1fr;border-radius:40px;margin:4px;overflow:hidden}
+#j0{text-align:center;padding:2px 0;flex:none;position:relative;z-index:1;background:#140803c0}
+.duo{display:flex;align-items:center;justify-content:center;gap:4px}
+canvas#lampe{width:calc(var(--w)*1.35);height:calc(var(--w)*1.56)}
+header,#msg,#act{flex:none}#msg{position:relative;z-index:1}#msg{min-height:3.6em;max-height:8.6em;font-size:14px;line-height:1.2}
+#j0 .mise,#j0 .nom{display:inline;margin:0 4px}
+</style></head><body>
+<div id="app">
+<header><span id="bourse"></span><span><button id="bR">Règles</button> <button id="bO">Ambiance</button></span></header>
+<div id="table"><div id="j2"></div><div id="j3"></div><div id="centre"><div class="duo"><canvas id="lampe" width="190" height="220"></canvas><div id="ret" class="main"></div></div><div id="pot"></div></div><div id="j1"></div></div>
+<div id="j0"></div>
+<div id="msg" aria-live="polite"></div><div id="act"></div>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+// --- commun (repris du Briscan) ---
+const hasard=n=>Math.random()*n;
+function peindre(nom,w,h,fond,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle=fond;x.fillRect(0,0,w,h);f(x,w,h);document.documentElement.style.setProperty(nom,`url(${c.toDataURL('image/jpeg',.85)})`)}
+const trait=(x,c,l,y0,w,amp,ph)=>{x.strokeStyle=c;x.lineWidth=l;x.beginPath();for(let i=0;i<=w;i+=8)x.lineTo(i,y0+Math.sin(i/70+ph)*amp+hasard(1));x.stroke()};
+const taches=(x,w,h,n,c,r)=>{x.fillStyle=c;for(let i=0;i<n;i++){x.beginPath();x.arc(hasard(w),hasard(h),hasard(r),0,7);x.fill()}};
+const grille=Array.from({length:65536},Math.random);
+function bruitV(x,y){const i=x|0,j=y|0,u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),g=(p,q)=>grille[((q&255)<<8)|(p&255)];
+ return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function veinage(x,w,h,sombre,clair,lame){const im=x.createImageData(w,h),d=im.data,A=rgb(sombre),B=rgb(clair),n=Math.ceil(w/lame),P=Array.from({length:n},()=>({o:hasard(200),t:.82+hasard(.3),nx:lame*(.2+hasard(.6)),ny:hasard(h)}));
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const k=i/lame|0,p=P[k],u=i-k*lame,dx=(u-p.nx)/14,dy=(j-p.ny)/55,nd=Math.exp(-dx*dx-dy*dy);
+  const onde=bruitV(u/70+p.o,j/190)*55+bruitV(u/18+p.o,j/60)*9+nd*38*(u<p.nx?-1:1);
+  const cerne=Math.pow(.5+.5*Math.sin((u+onde+p.o)*.33+bruitV(p.o,(u+onde)/23)*7),3);
+  const fibre=bruitV(i*.9,j*.035+p.o)-.5,pore=bruitV(i*.7,j*.16)>.74?-.22:0;
+  let m=Math.max(0,Math.min(1,.62-cerne*.5+fibre*.55+pore-nd*.7)),l=p.t*(.9+bruitV(i/130,j/130)*.22)*(u<2?.3:u<4?1.25:1),q=(j*w+i)*4;
+  for(let c=0;c<3;c++)d[q+c]=(A[c]+(B[c]-A[c])*m)*l;d[q+3]=255}
+ x.putImageData(im,0,0);
+ for(let i=0;i<120;i++){const a=hasard(w),b=hasard(h);x.strokeStyle=i%3?'rgba(255,220,170,.13)':'rgba(20,5,0,.3)';x.lineWidth=.6;x.beginPath();x.moveTo(a,b);x.lineTo(a+hasard(50)-25,b+hasard(16)-8);x.stroke()}
+ for(let i=0;i<3;i++){x.strokeStyle='rgba(30,8,0,.2)';x.lineWidth=3;x.beginPath();x.arc(hasard(w),hasard(h),24+hasard(10),hasard(3),3+hasard(3));x.stroke()}
+ const g=x.createLinearGradient(0,0,w,h);g.addColorStop(.2,'#fff0');g.addColorStop(.42,'rgba(255,215,160,.13)');g.addColorStop(.6,'#fff0');x.fillStyle=g;x.fillRect(0,0,w,h)}
+// --- fin commun ---
+const $=id=>document.getElementById(id);
+const S=['♠','♥','♦','♣'],SN=['pique','cœur','carreau','trèfle'],FR=['coeur'],R=['8','9','D','R','A'],PTS=[8,9,10,10,11],PL=['huit','neuf','dames','rois','as'];
+const EN=['8','9','Queen','King','Ace'],CO=['Spades','Hearts','Diamonds','Clubs'],FIC=['8','9','dame','roi','as'],SF=['pique','coeur','carreau','trefle'];
+const REV={4:['Loi','Loi','Loi','Loi'],3:['Génie des arts','Génie de la guerre','Génie du commerce','Génie de la paix'],2:['Liberté de la presse','Liberté des cultes','Liberté des professions','Liberté de mariage']};
+const NOM=['Vous','Le Muscadin','La Merveilleuse','Le Capitaine'],CARACTERE=[0,{bluff:.25,audace:.05},{bluff:.1,audace:0},{bluff:.06,audace:.15}];
+const DIT={passe:'Je passe.',ouvre:'J’ouvre.',tiens:'Je tiens.',relance:'Je relance !',file:'Je file.',tout:'Va-tout !'};
+let opt={jeu:'ancien',table:'drap',dos:'tarot',pas:true,salon:true,pluie:false,rue:false,musique:false,conseil:true},G={cave:[40,40,40,40],pot:0,donneur:3,main:[[],[],[],[]],log:[]},T;
+const W='https://commons.wikimedia.org/wiki/Special:FilePath/';
+const local=c=>`images/revolution/${FIC[c.r]}-${SF[c.s]}.jpg`;
+function source(c){if(opt.jeu=='ancien')return W+encodeURIComponent(`Paris Portrait card deck - 1740-1751 - ${EN[c.r]} of ${CO[c.s]}.jpg`)+'?width=330';
+ return REV[c.r]?trouvees[c.r+'-'+c.s]||'':''}
+// Figures de la Révolution : d'abord vos fichiers (noms d'origine ou courts), puis Wikimedia
+const trouvees={};
+function chercherRevolution(){for(const r in REV)REV[r].forEach((n,k)=>{
+ const nom=`${n} (${SN[k]}) - Nouvelles cartes de la Republique française - Jean-Démosthène Dugourc.jpg`,d='images/revolution/';
+ (function essai(l){if(!l.length)return;const i=new Image();i.onload=()=>{trouvees[r+'-'+k]=l[0];if(G.ret)rendu()};i.onerror=()=>essai(l.slice(1));i.src=l[0]})
+ ([d+encodeURIComponent(nom),d+encodeURIComponent(nom.replace(/ /g,'_')),local({r:+r,s:k}),W+encodeURIComponent(nom)+'?width=330'])})}
+function face(c){const t=opt.jeu=='revolution'&&REV[c.r]?.[c.s];
+ return `<div class="carte ${c.s==1||c.s==2?'r':''}" aria-label="${t||R[c.r]} ${SN[c.s]}"><b>${R[c.r]}${S[c.s]}</b>${S[c.s]}${t?`<small>${t}</small>`:''}${source(c)?`<img alt="" src="${source(c)}" onerror="this.remove()">`:''}</div>`}
+const vivant=p=>!G.sorti[p],suiv=p=>(p+1)%4,dire=t=>{G.log.push(t);G.log=G.log.slice(-5);$('msg').innerHTML=G.log.join('<br>');$('msg').scrollTop=999};
+const ordre=d=>[0,1,2,3].map(i=>(d+i)%4);
+
+function donne(guide){clearTimeout(T);
+ let d=[];for(let s=0;s<4;s++)for(let r=0;r<5;r++)d.push({s,r});
+ for(let i=19;i;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}
+ if(guide){const pre=[[1,4],[1,2],[0,1]].map(([s,r])=>d.splice(d.findIndex(c=>c.s==s&&c.r==r),1)[0]),h=d.splice(d.findIndex(c=>c.s==1&&c.r==0),1)[0];G.main=[pre,d.splice(0,3),d.splice(0,3),d.splice(0,3)];G.ret=h}
+ else{G.main=[0,1,2,3].map(()=>d.splice(0,3));G.ret=d.shift()}
+ G.donneur=suiv(G.donneur);G.log=[];G.bulle=['','','',''];G.abattu=false;
+ G.cave.forEach((v,i)=>{if(v<3){G.cave[i]=40;dire(`${NOM[i]} reprend une cave de 40 jetons.`)}});
+ G.mise=[0,0,0,0];for(let p=0;p<4;p++)payer(p,p==G.donneur?2:1);
+ Object.assign(G,{sorti:[0,0,0,0],ouvert:false,max:2,fin:false,second:false,dernier:G.donneur,file:ordre(suiv(G.donneur))});
+ dire(`${G.donneur?NOM[G.donneur]+' donne':'Vous donnez'}. Retourne : ${R[G.ret.r]}${S[G.ret.s]}.`);son('carte');avancer()}
+function payer(p,n){n=Math.min(n,G.cave[p]);G.cave[p]-=n;G.mise[p]+=n;G.pot+=n}
+function agir(p,a,plus=0){if(a=='passe'){}else if(a=='file')G.sorti[p]=1;
+ else{const du=G.max-G.mise[p];payer(p,a=='tout'?G.cave[p]:du+plus);son('jetons');
+  if(!G.ouvert||G.mise[p]>G.max){G.ouvert=true;G.max=Math.max(G.max,G.mise[p]);G.second=false;G.dernier=p;G.file=ordre(suiv(p)).slice(0,3)}}
+ G.bulle[p]=DIT[a];dire(`${NOM[p]} : « ${DIT[a]} »`);G.file=G.file.filter(q=>q!=p&&vivant(q)&&G.cave[q]>0);avancer()}
+function avancer(){const v=[0,1,2,3].filter(vivant);
+ if(v.length==1)return regler();
+ if(!G.file.length){
+  if(!G.ouvert){dire('Tout le monde passe : les jetons restent au panier.');G.fin=true;return rendu()}
+  const peut=ordre(suiv(G.dernier)).filter(p=>p!=G.dernier&&vivant(p)&&G.cave[p]>0);
+  if(v.length>2&&!G.second&&peut.length){G.second=true;G.file=peut}else return regler()}
+ rendu();if(G.file[0]&&!opt.pas)T=setTimeout(ia,2200)}
+function force(p){const h=G.main[p];
+ if(h.every(c=>c.r==h[0].r))return 1;
+ const tot=s=>h.concat(G.ret).filter(c=>c.s==s).reduce((a,c)=>a+PTS[c.r],0);
+ return Math.min(.92,Math.max(...h.map(c=>(c.r/4)*.45+tot(c.s)/60+(c.s==G.ret.s?.12:0))))}
+function ia(){if(G.fin||!G.file[0])return;if($('dlg').open){T=setTimeout(ia,800);return}
+ const p=G.file[0],k=CARACTERE[p],f=force(p)+k.audace+(Math.random()-.5)*.25,bluff=Math.random()<k.bluff,du=G.max-G.mise[p];
+ if(G.second||!G.ouvert){if(f>.8||bluff&&f<.45)agir(p,G.second?'relance':'ouvre',f>.9?5:2);else if(!G.second&&f>.55)agir(p,'ouvre');else agir(p,'passe')}
+ else if(f>.95&&du>8)agir(p,'tout');
+ else if(f>.85&&du<10)agir(p,'relance',3);
+ else if(f>.45+du/50||bluff&&du<6)agir(p,'tiens');else agir(p,'file')}
+
+function classement(el){const h=G.main,tot=[0,0,0,0];h.flat().concat(G.ret).forEach(c=>tot[c.s]+=PTS[c.r]);
+ const br=el.filter(p=>h[p].every(c=>c.r==h[p][0].r)).sort((a,b)=>(h[b][0].r==G.ret.r)-(h[a][0].r==G.ret.r)||h[b][0].r-h[a][0].r);
+ if(br.length)return [br[0],`${h[br[0]][0].r==G.ret.r?'Brelan carré':'Brelan'} de ${PL[h[br[0]][0].r]}`];
+ const apres=ordre(suiv(G.donneur)),couls=[0,1,2,3].sort((a,b)=>tot[b]-tot[a]);
+ for(let i=0;i<4;i++){const eg=couls.filter(s=>tot[s]==tot[couls[i]]);
+  const maitres=eg.map(s=>{let m=null,r=-1;el.forEach(p=>h[p].forEach(c=>{if(c.s==s&&c.r>r){r=c.r;m=p}}));return[m,s]}).filter(x=>x[0]!=null).sort((a,b)=>apres.indexOf(a[0])-apres.indexOf(b[0]));
+  if(maitres.length){const[p,s]=maitres[0];return[p,`couleur gagnante : ${SN[s]} (${tot[s]} points visibles)`]}}}
+function regler(){G.fin=true;G.file=[];const v=[0,1,2,3].filter(vivant);
+ if(v.length==1){G.cave[v[0]]+=G.pot;dire(`<b>${NOM[v[0]]} : panier remporté (${G.pot}), les autres ont filé.</b>`)}
+ else{G.abattu=true;let bas=0;
+  for(const n of [...new Set(v.map(p=>G.mise[p]))].sort((a,b)=>a-b)){const part=G.mise.reduce((a,m)=>a+Math.max(0,Math.min(m,n)-bas),0),[g,pourquoi]=classement(v.filter(p=>G.mise[p]>=n));G.cave[g]+=part;G.pot-=part;bas=n;dire(`<b>${NOM[g]} : ${part} jetons, ${pourquoi}.</b>`)}
+  G.cave[G.dernier]+=G.pot;
+  const br=[0,1,2,3].filter(p=>G.main[p].every(c=>c.r==G.main[p][0].r));
+  br.forEach(g=>{const n=G.main[g][0].r==G.ret.r?2:1;for(let p=0;p<4;p++)if(!br.includes(p)){const x=Math.min(n,G.cave[p]);G.cave[p]-=x;G.cave[g]+=x}dire(`Prime de brelan pour ${NOM[g]}.`)})}
+ G.pot=0;son('jetons');rendu()}
+
+function conseil(){const h=G.main[0],f=force(0),m=h.filter(c=>c.s==G.ret.s).sort((a,b)=>b.r-a.r)[0];
+ const main=f==1?'Vous avez un brelan : une main très forte, relancez.':m?`Vous tenez ${R[m.r]}${S[m.s]}, de la couleur de la retourne. ${f>.7?'C’est prometteur.':'C’est modeste.'}`:'Aucune carte de la couleur de la retourne.';
+ const vu=[0,1,2,3].map(s=>[s,h.concat(G.ret).filter(c=>c.s==s).reduce((a,c)=>a+PTS[c.r],0)]).filter(x=>x[1]);
+ return `Points que vous voyez (vos cartes et la retourne) : <b>${vu.map(([s,n])=>S[s]+' '+n).join(' · ')}</b><br><i>Un habitué vous souffle : ${main} ${f>.7?'Misez.':f>.5?'Tenez si ce n’est pas trop cher.':'Mieux vaut passer ou filer.'}</i>`}
+function rendu(){const tour=!G.fin&&G.file[0]===0;
+ $('bourse').textContent=`Votre cave : ${G.cave[0]} jetons`;
+ for(let p=0;p<4;p++){const e=$('j'+p),voir=p==0||G.fin&&G.abattu;
+  e.className=(G.sorti?.[p]?'sorti ':'')+(!G.fin&&G.file[0]===p?'actif ':'')+(p?'petit':'');
+  const rang=ordre(suiv(G.donneur)).indexOf(p)+1;
+  e.innerHTML=`<div class="bulle">${!G.fin&&G.file[0]===p?(p?'réfléchit…':'à vous !'):G.bulle[p]}</div><div class="main">${G.main[p].map(c=>voir?face(c):'<div class="carte dos"></div>').join('')}</div><div class="nom">${rang}. ${NOM[p]}${G.donneur==p?' (donne)':''}</div><div class="mise">${G.sorti[p]?'retiré · ':''}misé ${G.mise[p]} ●${p?` · cave ${G.cave[p]}`:''}</div>`}
+ document.documentElement.style.setProperty('--dos',`var(--d-${opt.dos})`);table();
+ $('ret').innerHTML=G.ret?face(G.ret):'';$('pot').textContent=`Panier : ${G.pot} ●`;$('pot').innerHTML+='<div id="sens">↺ vous → droite → face → gauche</div>';
+ const A=$('act');A.innerHTML='';const btn=(t,f,x='')=>{const b=document.createElement('button');b.innerHTML=t+(x?`<small>${x}</small>`:'');b.onclick=f;A.append(b)};
+ if(G.fin)btn('Donne suivante',()=>{G.abattu=false;donne()});
+ else if(G.file[0]>0&&opt.pas)btn('Continuer ▶',ia,`voir ce que fait ${NOM[G.file[0]]}`);
+ else if(tour){const du=Math.min(G.max-G.mise[0],G.cave[0]),j=(a,n)=>()=>{G.file[0]===0&&agir(0,a,n)};
+  const P=()=>btn('Passer',j('passe'),'je ne paie rien, j’attends');
+  const Rl=()=>btn(`Relancer (${du+3})`,j('relance',3),'je monte : les autres paient ou sortent');
+  if(!G.ouvert){P();btn(`Ouvrir (${du})`,j('ouvre'),'je lance les mises');btn(`Ouvrir fort (${du+5})`,j('ouvre',5),'je mets la pression')}
+  else if(G.second){P();Rl()}
+  else{btn('Filer',j('file'),`j’abandonne, je perds mes ${G.mise[0]}`);btn(`Tenir (${du})`,j('tiens'),`je paie ${du} pour rester`);Rl()}
+  btn('Va-tout',j('tout'),`je mise mes ${G.cave[0]} jetons`);
+  if(opt.conseil)$('msg').innerHTML=G.log.slice(-2).join('<br>')+'<br>'+conseil()}}
+
+function modal(h,b){const d=$('dlg');d.innerHTML=h+'<div id="bb" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"></div>';b.forEach(([t,f])=>{const e=document.createElement('button');e.textContent=t;e.onclick=()=>{d.close();f&&f()};$('bb').append(e)});d.open||d.showModal()}
+const PAGES=[['La Bouillotte','<p>Un jeu de mise et de ruse, en vogue sous le Directoire. Quatre joueurs, vingt cartes : as, roi, dame, 9, 8. Chacun reçoit trois cartes, et l’on en retourne une, visible de tous.</p><p>Le but : remporter le panier. Ce ne sont que des jetons, jamais d’argent.</p>'],
+['Miser','<p>Chacun met un jeton, le donneur deux. À votre tour : <b>passer</b> ou <b>ouvrir</b>. Une fois le jeu ouvert : <b>tenir</b> (égaler), <b>relancer</b>, ou <b>filer</b> (abandonner).</p><p>Si tous les autres filent, vous gagnez sans montrer vos cartes : c’est là qu’on bluffe.</p>'],
+['Les boutons','<p><b>Passer</b> : ne rien payer et attendre (tant que personne n’a misé).<br><b>Ouvrir</b> : miser le premier.<br><b>Tenir</b> : payer autant que le plus fort pour rester.<br><b>Relancer</b> : payer davantage ; les autres doivent suivre ou sortir.<br><b>Filer</b> : abandonner ; vos jetons déjà misés sont perdus.<br><b>Va-tout</b> : miser toute votre cave.</p><p>On parle à tour de rôle : vous, puis à droite, en face, à gauche.</p>'],
+['Qui gagne ?','<p>1. <b>Brelan carré</b> : trois cartes du rang de la retourne.<br>2. <b>Brelan</b> : trois cartes de même rang (as, rois, dames, 9, 8).</p><p>Il n’y a pas d’atout fixe.</p><p>3. Sinon, on additionne par couleur toutes les cartes visibles, retourne comprise (as 11, roi et dame 10, 9 et 8 leur valeur). La couleur la plus riche l’emporte, et le gagnant est le joueur resté en jeu qui en a la plus haute carte.</p><p>Chaque adversaire paie 1 jeton pour un brelan, 2 pour un carré.</p>']];
+function regles(i,apres){const b=[];if(i)b.push(['◀ Précédent',()=>regles(i-1,apres)]);if(i<PAGES.length-1)b.push(['Suivant ▶',()=>regles(i+1,apres)],['Passer le tutoriel',apres]);else b.push(['Compris',apres]);modal(`<h2>${PAGES[i][0]}</h2>${PAGES[i][1]}<p><small>${i+1} / ${PAGES.length}</small></p>`,b)}
+// Sons et musique : de vrais fichiers, à déposer dans sons/ et musique/
+const SONS={},M=new Audio(),PISTES=[];let piste=0;
+for(const k of ['salon','pluie','rue','carte','jetons']){const a=new Audio(`sons/${k}.mp3`);a.loop=k!='carte'&&k!='jetons';a.volume=.5;if(k=='salon')a.onerror=()=>{a.onerror=null;a.src=W+'Cafe_ambiance.ogg'};SONS[k]=a}
+(async()=>{for(let n=1;n<=30;n++){try{const r=await fetch(`musique/${n}.mp3`,{method:'HEAD'});if(!r.ok)break}catch{break}PISTES.push(`musique/${n}.mp3`)}})();
+function jouerPiste(n){if(!PISTES.length)return;piste=n%PISTES.length;M.src=PISTES[piste];M.volume=.4;M.play().catch(()=>{})}
+M.onended=()=>jouerPiste(piste+1);
+function audio(){for(const k of ['salon','pluie','rue'])opt[k]?SONS[k].play().catch(()=>{}):SONS[k].pause();if(!opt.musique)M.pause();else if(!M.src)jouerPiste(0);else M.play().catch(()=>{})}
+function son(k){const a=SONS[k];a.currentTime=0;a.play().catch(()=>{})}
+$('bR').onclick=()=>regles(0);
+$('bO').onclick=()=>{const c=(k,n)=>`<label>${n}<input type="checkbox" data-k="${k}" ${opt[k]?'checked':''}></label>`;
+ modal(`<h2>Ambiance</h2><label>Jeu de cartes<select data-k="jeu"><option value="ancien">Portrait de Paris (1740)</option><option value="revolution" ${opt.jeu=='revolution'?'selected':''}>Révolution (an II)</option></select></label><label>Table<select data-k="table">${Object.entries(TABLES).map(([k,v])=>`<option value="${k}" ${opt.table==k?'selected':''}>${v[0]}</option>`).join('')}</select></label><label>Dos des cartes<select data-k="dos">${Object.entries(DOS).map(([k,v])=>`<option value="${k}" ${opt.dos==k?'selected':''}>${v}</option>`).join('')}</select></label>`+c('pas','Pas à pas (bouton Continuer)')+c('salon','Rumeur du salon')+c('rue','La rue au-dehors')+c('pluie','Pluie')+c('musique',`Musique (${PISTES.length} morceau${PISTES.length>1?'x':''})`)+c('conseil','Conseils d’un habitué')+`<p><small>Figures de la Révolution trouvées : ${Object.keys(trouvees).length} sur 12</small></p>`,
+ [['Fermer',()=>rendu()],...(PISTES.length>1?[['Morceau suivant',()=>{opt.musique=true;jouerPiste(piste+1)}]]:[])]);
+ $('dlg').querySelectorAll('[data-k]').forEach(e=>e.onchange=()=>{opt[e.dataset.k]=e.type=='checkbox'?e.checked:e.value;audio();if(e.dataset.k=='pas'){clearTimeout(T);if(!opt.pas&&G.file?.[0])T=setTimeout(ia,1500)}rendu()})};
+
+// Décor : acajou, drap, et la lampe bouillotte
+const marbrure=(x,w,h,veine)=>{const im=x.getImageData(0,0,w,h),d=im.data,V=rgb(veine);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const t=bruitV(i/60,j/60)*5+bruitV(i/17,j/17)*1.6+bruitV(i/5,j/5)*.4,v=Math.pow(1-Math.abs(Math.sin(i/90+j/140+t*1.7)),9),n=(bruitV(i/28,j/28)-.5)*60+(bruitV(i/2,j/2)-.5)*26,q=(j*w+i)*4;for(let c=0;c<3;c++)d[q+c]=(d[q+c]+n)*(1-v)+V[c]*v}x.putImageData(im,0,0)};
+const BOIS={noyer:['#1f0d05','#8a5a30',105],chene:['#3a230f','#b58a52',130],acajou:['#2a0703','#933620',210],poirier:['#3b1a10','#b0714a',150]};
+const TABLES={noyer:['Chêne de taverne','chene','noyer'],noix:['Noyer ciré','noyer','noyer'],acajou:['Acajou','acajou','noyer'],echiquier:['Échiquier marqueté (Régence)','noyer','marbre','damier'],marbre:['Marbre gris (Procope)','noyer','marbre','#8d8678','#eee6d4'],rouge:['Marbre rouge de Rance','poirier','marbre','#763328','#e8d5c8'],blanc:['Marbre blanc veiné','acajou','marbre','#cfc8b9','#4d4b4a'],drap:['Tapis vert usé','noyer','drap','#27492f'],cramoisi:['Velours cramoisi','acajou','drap','#5c1620'],bleu:['Drap bleu de roi','chene','drap','#1c2c55']};
+const DOS={fleur:'Marbré peigné',tarot:'Tarotage à points',raye:'Semis de fleurs de lys',uni:'Carton uni',domino:'Papier dominoté',etoiles:'Semis d’étoiles',treillis:'Treillis et rosettes',coquille:'Écailles'};
+let peint='',dosPeints=false;
+function table(){const T=TABLES[opt.table]||TABLES.noyer;$('app').className=T[2];
+ if(!dosPeints){dosPeints=true;matieres()}
+ if(peint==opt.table)return;peint=opt.table;
+ const B=BOIS[T[1]],fond=(x,w,h)=>veinage(x,w,h,...B);
+ peindre('--bois',420,860,'#000',fond);peindre('--chene',420,860,'#000',fond);
+ if(T[2]=='drap')peindre('--tapis',400,300,T[3],(x,w,h)=>{taches(x,w,h,7000,'rgba(0,0,0,.16)',1.1);taches(x,w,h,5000,'rgba(255,235,190,.09)',.9);taches(x,w,h,7,'rgba(255,230,180,.05)',70)});
+ if(T[2]=='marbre')peindre('--marbre',480,320,T[3]=='damier'?'#000':T[3],(x,w,h)=>{if(T[3]!='damier')return marbrure(x,w,h,T[4]);
+  veinage(x,w,h,...BOIS.chene);for(let i=0;i<12;i++)for(let j=0;j<8;j++)if((i+j)%2){x.fillStyle='rgba(25,6,0,.68)';x.fillRect(i*40,j*40,40,40)}})}
+function matieres(){
+ peindre('--papier-img',200,310,'#e6d2a4',(x,w,h)=>{taches(x,w,h,2600,'rgba(110,70,20,.09)',1.4);taches(x,w,h,14,'rgba(140,90,30,.07)',26)});
+ const dos=(k,fond,f)=>peindre('--d-'+k,200,310,fond,(x,w,h)=>{f(x,w,h);taches(x,w,h,900,'rgba(240,220,170,.2)',1.3);taches(x,w,h,8,'rgba(90,50,10,.12)',30)});
+ const semis=(x,pas,f)=>{for(let j=0;j*pas<330;j++)for(let i=0;i*pas<220;i++){x.save();x.translate(i*pas+(j%2)*pas/2,j*pas);f(x,i,j);x.restore()}};
+ const rond=(x,a,b,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+ dos('fleur','#7d2a1d',(x,w,h)=>{const C=['#e2c690','#1f3b5c','#c4872f','#4c1710','#3f6048'];for(let k=-6;k<90;k++){x.strokeStyle=C[(k+10)%5];x.lineWidth=2+hasard(5);x.beginPath();for(let i=0;i<=w;i+=2)x.lineTo(i,k*4+Math.abs((i%40)-20)*1.3+Math.sin(i/31+k/9)*9);x.stroke()}});
+ dos('tarot','#d9c293',x=>semis(x,14,()=>rond(x,0,0,2.6,'#4a2c3a')));
+ dos('raye','#1f3552',x=>semis(x,38,()=>{x.fillStyle='#d9b15c';x.font='28px serif';x.fillText('⚜',-10,10)}));
+ dos('uni','#c9ab7c',(x,w,h)=>taches(x,w,h,1500,'rgba(90,60,20,.18)',1));
+ dos('domino','#e3cd9b',x=>semis(x,40,()=>{for(let a=0;a<6;a++)rond(x,9*Math.cos(a),9*Math.sin(a),5,'#9c3322');rond(x,0,0,4,'#c9972c');rond(x,17,9,3,'#38583c')}));
+ dos('etoiles','#24365c',x=>semis(x,24,()=>{x.fillStyle='#e6d3a6';x.font='17px serif';x.fillText('✶',-7,6)}));
+ dos('treillis','#2f5140',x=>semis(x,30,()=>{x.strokeStyle='#e6d3a6';x.strokeRect(-11,-11,22,22);rond(x,0,0,5,'#b5452c');rond(x,0,0,2,'#e6d3a6')}));
+ dos('coquille','#6d2030',x=>semis(x,26,()=>{x.strokeStyle='#dcb968';x.fillStyle='#6d2030';for(const r of[15,10,5]){x.beginPath();x.arc(0,0,r,0,Math.PI);r==15&&x.fill();x.stroke()}}))}
+table();
+(function lampe(t){const x=$('lampe').getContext('2d'),v=bruitV(t/140,3)-.5;x.clearRect(0,0,190,220);
+ const or=x.createLinearGradient(60,0,130,0);['#4a3310','#f4dc8c','#8a6420','#3a2808'].forEach((c,i)=>or.addColorStop(i/3,c));
+ const ov=(a,b,w,h,f)=>{x.fillStyle=f;x.beginPath();x.ellipse(a,b,w,h,0,0,7);x.fill()};
+ const h=x.createRadialGradient(95,110,5,95,110,95);h.addColorStop(0,`rgba(255,190,80,${.6+v*.2})`);h.addColorStop(1,'rgba(255,150,40,0)');x.fillStyle=h;x.fillRect(0,0,190,220);
+ ov(95,200,55,13,or);ov(95,192,36,8,'#6b4b18');x.fillStyle=or;x.fillRect(89,45,12,150);ov(95,142,40,5,or);
+ for(const a of[62,95,128]){x.fillStyle='#f6ecc9';x.fillRect(a-4,108,8,34);const f=14+bruitV(t/90,a)*9;ov(a,106-f/2,4.5,f/2,'#ffb12e');ov(a,108-f/3,2,f/4,'#fff8e0')}
+ x.fillStyle='#14301f';x.strokeStyle='#c59a45';x.lineWidth=3;x.beginPath();x.moveTo(52,30);x.lineTo(138,30);x.lineTo(170,92);x.lineTo(20,92);x.closePath();x.fill();x.stroke();ov(95,27,10,8,or);
+ $('app').style.setProperty('--lum',.92+v*.16);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)requestAnimationFrame(lampe)})(0);
+
+chercherRevolution();
+modal('<h2>Paris, an V de la République</h2><p>Sous les galeries du Palais-Royal, une porte, un escalier, une salle enfumée. Sur la table ronde, la lampe est allumée. Un muscadin, une merveilleuse et un capitaine vous font une place.</p><p><i>Ces trois joueurs sont imaginaires.</i></p>',
+ [['Première partie guidée',()=>{audio();regles(0,()=>donne(true))}],['Je connais le jeu',()=>{audio();donne()}]]);
+</script></body></html>
